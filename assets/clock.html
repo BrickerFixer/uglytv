@@ -1,0 +1,178 @@
+
+    <style>
+        .clock-container {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        .orb-container {
+            width: 400px;
+            height: 400px;
+            position: relative;
+            filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.3));
+        }
+        
+        /* Green glass orb */
+        .glass-orb {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: 
+                radial-gradient(ellipse at 30% 30%, rgba(144, 238, 144, 0.8), transparent 40%),
+                radial-gradient(ellipse at 70% 70%, rgba(34, 139, 34, 0.6), transparent 50%),
+                linear-gradient(135deg, rgba(50, 205, 50, 0.9), rgba(34, 139, 34, 0.9));
+            box-shadow: 
+                inset 0 -20px 40px rgba(0, 100, 0, 0.4),
+                inset 0 20px 40px rgba(255, 255, 255, 0.3),
+                0 0 60px rgba(50, 205, 50, 0.5),
+                0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Glass reflection */
+        .glass-reflection {
+            position: absolute;
+            top: 10%;
+            left: 15%;
+            width: 40%;
+            height: 30%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.6), transparent 70%);
+            border-radius: 50%;
+            transform: rotate(-20deg);
+        }
+        
+        /* Carved slot - circular track */
+        .carved-slot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70%;
+            height: 70%;
+            border-radius: 50%;
+            background: 
+                radial-gradient(circle at center, 
+                    rgba(0, 50, 0, 0.3) 0%, 
+                    rgba(0, 80, 0, 0.4) 100%);
+            box-shadow: 
+                inset 0 3px 8px rgba(0, 0, 0, 0.5),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Inner carved circle */
+        .inner-slot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            height: 85%;
+            border-radius: 50%;
+            background: 
+                radial-gradient(circle at center, 
+                    rgba(50, 205, 50, 0.8) 0%, 
+                    rgba(34, 139, 34, 0.8) 100%);
+            box-shadow: 
+                0 -2px 4px rgba(255, 255, 255, 0.2),
+                0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Second hand */
+        .second-hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: 50% 100%;
+            width: 3px;
+            height: 130px;
+            background: linear-gradient(to top, 
+                rgba(255, 255, 255, 0.9), 
+                rgba(255, 255, 255, 0.7));
+            margin-left: -1.5px;
+            border-radius: 3px;
+            box-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.8),
+                0 2px 4px rgba(0, 0, 0, 0.3);
+            z-index: 5;
+        }
+        
+        /* Center pivot */
+        .center-pivot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 16px;
+            height: 16px;
+            background: 
+                radial-gradient(circle at 30% 30%, #ffffff, #a0a0a0);
+            border-radius: 50%;
+            box-shadow: 
+                0 2px 6px rgba(0, 0, 0, 0.4),
+                inset -1px -1px 2px rgba(0, 0, 0, 0.2),
+                inset 1px 1px 2px rgba(255, 255, 255, 0.8);
+            z-index: 10;
+        }
+        
+        /* Subtle shine animation */
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(-20deg); }
+            100% { transform: translateX(200%) rotate(-20deg); }
+        }
+        
+        .shine-effect {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                105deg,
+                transparent 40%,
+                rgba(255, 255, 255, 0.2) 50%,
+                transparent 60%
+            );
+            animation: shine 12s infinite;
+            pointer-events: none;
+            overflow: hidden;
+            border-radius: 50%;
+        }
+    </style>
+    <div class="clock-container">
+    <div class="orb-container">
+        <div class="glass-orb">
+            <div class="glass-reflection"></div>
+            <div class="shine-effect"></div>
+            
+            <div class="carved-slot">
+                <div class="inner-slot"></div>
+                <div class="second-hand" id="secondHand"></div>
+                <div class="center-pivot"></div>
+            </div>
+        </div>
+    </div>
+        <script>
+        function updateSecondHand() {
+            const now = new Date();
+            const seconds = now.getSeconds();
+            const milliseconds = now.getMilliseconds();
+            
+            // Smooth rotation including milliseconds
+            const secondDeg = (seconds + milliseconds / 1000) * 6;
+            
+            document.getElementById('secondHand').style.transform = `rotate(${secondDeg}deg)`;
+        }
+        
+        // Update more frequently for smooth motion
+        updateSecondHand();
+        setInterval(updateSecondHand, 50);
+    </script>
+    </div>
+    

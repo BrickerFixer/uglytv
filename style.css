@@ -1,0 +1,371 @@
+/* --- Basic Setup --- */
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+    color: #fff;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* --- Standby Light & Startup Screen (No Changes) --- */
+#standby-light {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15px;
+    height: 15px;
+    background-color: #ff0000;
+    border-radius: 50%;
+    box-shadow: 0 0 15px 5px rgba(255, 0, 0, 0.7);
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+    z-index: 1;
+}
+#startup-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.1s ease-in-out;
+    z-index: 100;
+}
+#startup-screen.visible {
+    opacity: 1;
+    pointer-events: all;
+}
+#startup-screen img {
+    width: 300px;
+}
+
+/* --- TV Screen & Video (No Changes) --- */
+#tv-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease-in-out;
+    z-index: 10;
+}
+#tv-screen.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+#tv-video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+
+/* --- TV Overlays (Info Banner - No Changes) --- */
+#channel-info-banner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 25px 40px;
+    z-index: 50;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.7) 60%, rgba(0, 0, 0, 0) 100%);
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+}
+#channel-info-banner.visible { opacity: 1; transform: translateY(0); }
+.info-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+.info-row:last-child { border-bottom: none; }
+.info-left, .info-right { display: flex; align-items: center; }
+.tv-icon { width: 28px; height: 28px; margin-right: 12px; }
+.channel-title { font-size: 24px; font-weight: 500; }
+.source-display { color: #ccc; font-size: 24px; margin-right: 10px; }
+.event-info { font-size: 20px; color: #bbb; }
+#channel-logo { position: absolute; bottom: 64px; left: 256px; width: 90px; border-radius: 100%; z-index: 20; opacity: 0; transition: opacity 0.5s ease; }
+#channel-logo.visible { opacity: 0.5; }
+
+
+/* --- The Rainbow Glow Animation --- */
+@keyframes rainbow-glow {
+    0%, 100% { box-shadow: 0 0 15px 3px rgba(255, 0, 0, 0.7); } /* Red */
+    16% { box-shadow: 0 0 15px 3px rgba(255, 165, 0, 0.7); } /* Orange */
+    33% { box-shadow: 0 0 15px 3px rgba(255, 255, 0, 0.7); } /* Yellow */
+    50% { box-shadow: 0 0 15px 3px rgba(0, 255, 0, 0.7); }   /* Green */
+    66% { box-shadow: 0 0 15px 3px rgba(0, 0, 255, 0.7); }   /* Blue */
+    83% { box-shadow: 0 0 15px 3px rgba(75, 0, 130, 0.7); }  /* Indigo */
+}
+
+
+/* --- NEW Settings Menu Styling --- */
+#settings-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 400px; /* A bit wider to look better */
+    height: 100vh;
+    box-sizing: border-box;
+    padding: 20px 25px;
+    z-index: 200;
+
+    /* Style it like the info banner */
+    background: linear-gradient(
+        to right, 
+        rgba(0, 0, 0, 0.95) 0%, 
+        rgba(0, 0, 0, 0.8) 80%, 
+        rgba(0, 0, 0, 0) 100%
+    );
+
+    /* Slide in/out animation */
+    transform: translateX(-100%);
+}
+
+#settings-menu.open {
+    transform: translateX(0);
+}
+
+#settings-menu h2 {
+    display: flex;
+    align-items: center;
+    font-size: 28px;
+    margin-top: 0;
+    padding: 10px 0 20px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15); /* Match info banner lines */
+}
+.menu-logo {
+    width: 100px;
+    margin-right: 15px;
+}
+#settings-menu ul {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+.menu-item {
+    padding: 15px 20px;
+    margin-bottom: 5px;
+    border-radius: 5px; /* Keep rounded corners for the selection box */
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    transition: background-color, border 0.5s; /* Keep a subtle transition */;
+    border: 2px solid transparent; /* Placeholder for selection border */
+}
+
+.menu-item .value {
+    color: #a0c4ff;
+    font-weight: bold;
+}
+
+/* The new "glowy" selected item style */
+.menu-item.selected {
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    color: #000;
+    
+    /* Apply the animation! */
+    animation: rainbow-glow 5s linear infinite;
+}
+.menu-item.selected .value {
+    color: #5f563c;
+}
+
+/* --- NEW Volume Control Overlay Styling --- */
+#volume-overlay {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    background-color: rgba(0, 0, 0, 0.75);
+    padding: 15px 20px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    z-index: 150;
+    
+    /* Initially hidden and slightly moved down */
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+}
+
+#volume-overlay.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+#volume-icon-container {
+    width: 28px;
+    height: 28px;
+    margin-right: 15px;
+}
+#volume-icon-container svg {
+    width: 100%;
+    height: 100%;
+}
+
+.volume-gauge-track {
+    width: 180px;
+    height: 8px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+#volume-gauge-fill {
+    height: 100%;
+    width: 50%; /* Default width */
+    background-color: #0099ff;
+    border-radius: 4px;
+    
+    /* The glowing blue effect */
+    box-shadow: 0 0 10px 2px rgba(0, 150, 255, 0.7);
+    
+    /* Smooth animation when volume changes */
+    transition: width 0.15s linear;
+}
+
+#volume-percentage {
+    font-size: 18px;
+    font-weight: 500;
+    color: #fff;
+    margin-left: 15px;
+    width: 50px; /* Give it a fixed width to prevent layout shifts */
+}
+
+/* ... add this to your style.css file ... */
+
+/* --- Content Containers --- */
+/* These containers will hold the different types of broadcast content. */
+/* They must all occupy the same space within the #tv-screen. */
+#youtube-container, #html-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none; /* Hidden by default, controlled by JS */
+    background-color: #000; /* Fallback background */
+}
+
+/* Example styles for HTML content from the scheduler */
+.ad-page, .station-id-card {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: radial-gradient(ellipse at center, #222 0%, #000 100%);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+.ad-page h2 {
+    font-size: 6vw;
+    color: #ffcc00;
+}
+.ad-page p {
+    font-size: 3vw;
+    color: #fff;
+}
+.station-id-card h1 {
+    font-size: 10vw;
+    font-weight: bold;
+    color: #0099ff;
+    text-shadow: 0 0 15px #0099ff;
+}
+.station-id-card p {
+    font-size: 2vw;
+    color: #ccc;
+    letter-spacing: 5px;
+}
+
+/* Style for the new shield element */
+#youtube-shield {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    
+    /* 
+      This is the magic part. The shield is completely transparent,
+      but it will still capture all mouse events like hover and click.
+      Set z-index to ensure it's on top of the iframe.
+    */
+    background-color: transparent;
+    z-index: 5; /* The YouTube iframe usually has a low z-index */
+}
+
+/* --- NEW: Bottom Schedule Info Bar Styling --- */
+#schedule-info-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: linear-gradient(
+        to top, 
+        rgba(0, 0, 0, 0.85) 0%, 
+        rgba(0, 0, 0, 0.7) 60%, 
+        rgba(0, 0, 0, 0) 100%
+    );
+    padding: 20px 40px 30px 40px;
+    box-sizing: border-box;
+    z-index: 50;
+
+    /* Initially hidden */
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+}
+
+#schedule-info-bar.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.info-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.info-label {
+    color: #ccc;
+}
+
+.info-value {
+    font-weight: bold;
+    color: #fff;
+}
+
+.progress-bar-track {
+    width: 100%;
+    height: 6px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    margin-bottom: 10px;
+}
+
+#progress-bar-fill {
+    width: 0%; /* Default width */
+    height: 100%;
+    background-color: #0099ff;
+    border-radius: 3px;
+    transition: width 0.5s linear;
+}
